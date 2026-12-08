@@ -1,9 +1,11 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { districts, landmarks, type District, type Landmark } from './data/shenzhen'
 import { Icon } from './components/Icon'
 import { MapStage } from './components/MapStage'
 import { LandmarkCover } from './components/LandmarkCover'
 import { LandmarkDetail } from './components/LandmarkDetail'
+
+const Walkthrough = lazy(() => import('./walkthrough/Walkthrough'))
 
 const nanshan = districts.find(item => item.id === 'nanshan')!
 const featured = landmarks[0]
@@ -13,6 +15,7 @@ export default function App() {
   const [landmark, setLandmark] = useState<Landmark>()
   const [details, setDetails] = useState(false)
   const [expanded, setExpanded] = useState(true)
+  const [walkthrough, setWalkthrough] = useState<Landmark>()
   const exploring = district?.id === nanshan.id
 
   function selectDistrict(next?: District) {
@@ -29,6 +32,7 @@ export default function App() {
 
   return (
     <>
+      <div hidden={Boolean(walkthrough)}>
       <header className="site-header">
         <div className="header-inner">
           <a className="brand" href="./" aria-label="深圳科幻文旅地图首页"><span className="brand-mark"><Icon name="atlas" /></span><span>深圳科幻文旅地图<small>SHENZHEN FUTURE ATLAS</small></span></a>
@@ -73,7 +77,11 @@ export default function App() {
           <span>探索区域</span>{districts.map(item => <button type="button" aria-pressed={district?.id === item.id} key={item.id} onClick={() => selectDistrict(item)}>{item.name}</button>)}
         </nav>
       </main>
-      {details && landmark && <LandmarkDetail landmark={landmark} onClose={() => setDetails(false)} onWalkthrough={() => {}} />}
+      </div>
+      {!walkthrough && details && landmark && <LandmarkDetail landmark={landmark} onClose={() => setDetails(false)} onWalkthrough={setWalkthrough} />}
+      {walkthrough && <Suspense fallback={<div className="scene-pending" role="status">正在载入深圳湾…</div>}>
+        <Walkthrough landmark={walkthrough} onBack={() => setWalkthrough(undefined)} />
+      </Suspense>}
     </>
   )
 }

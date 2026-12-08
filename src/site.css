@@ -178,3 +178,5 @@ h1 span { color: #a9bbd1; }
   .detail-copy { padding: 15px; }
   .detail-action { padding-inline: 14px; }
 }
+
+.scene-pending { position: fixed; inset: 0; display: grid; place-items: center; background: #0b1929; color: #d7f579; font-size: 17px; }
