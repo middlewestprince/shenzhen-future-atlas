@@ -12,13 +12,13 @@ interface RuntimeOptions {
   knob: HTMLSpanElement
   pins: Map<string, HTMLButtonElement>
   landmark: Landmark
-  onReady: () => void
+  onReady: (customModel: boolean) => void
   onLoss: () => void
 }
 
 const EYE = 1.7
 const spawn = new T.Vector3(3.2, EYE, 29.2)
-const orbitCenter = new T.Vector3(0, 2.8, 0)
+const orbitCenter = new T.Vector3(0, 2.8, 6)
 const PLAYER_RADIUS = .44
 const clamp = T.MathUtils.clamp
 
@@ -75,6 +75,7 @@ export function startWalkthrough({ canvas, joystick, knob, pins, landmark, onRea
   let raf = 0
   let stopped = false
   let initialized = false
+  let customModel = false
   let previous = performance.now()
   let width = 1
   let height = 1
@@ -144,6 +145,7 @@ export function startWalkthrough({ canvas, joystick, knob, pins, landmark, onRea
       return
     }
     fallbackPending = false
+    customModel = true
     scene.add(result.model)
     footprints = result.footprints
     disposeObjects(world.fallback)
@@ -186,9 +188,9 @@ export function startWalkthrough({ canvas, joystick, knob, pins, landmark, onRea
     const transition = initialized ? ease : 1
     camera.position.lerp(rig.position, transition)
     camera.quaternion.slerp(rig.quaternion, transition)
-    const portraitFov = T.MathUtils.radToDeg(2 * Math.atan(.47 / camera.aspect))
+    const portraitFov = T.MathUtils.radToDeg(2 * Math.atan(.605 / camera.aspect))
     camera.fov = clamp(Math.max(56, portraitFov), 56, 105)
-    camera.zoom = mode === 'ground' ? zoomFactor : 1
+    camera.zoom = T.MathUtils.lerp(camera.zoom, mode === 'ground' ? zoomFactor : 1, transition)
     camera.updateProjectionMatrix()
     camera.updateMatrixWorld()
     world.waterTime.value = now / 1000
@@ -207,7 +209,7 @@ export function startWalkthrough({ canvas, joystick, knob, pins, landmark, onRea
 
     if (!initialized) {
       initialized = true
-      onReady()
+      onReady(customModel)
     }
     raf = requestAnimationFrame(tick)
   }

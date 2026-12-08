@@ -13,6 +13,7 @@ export default function Walkthrough({ landmark, onBack }: {landmark: Landmark; o
   const pins = useRef(new Map<string, HTMLButtonElement>())
   const runtime = useRef<ReturnType<typeof startWalkthrough>>()
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading')
+  const [customModel, setCustomModel] = useState(false)
   const [mode, setMode] = useState<ViewMode>('ground')
   const [spot, setSpot] = useState<Hotspot>()
 
@@ -22,7 +23,11 @@ export default function Walkthrough({ landmark, onBack }: {landmark: Landmark; o
     try {
       runtime.current = startWalkthrough({
         canvas: surface, joystick: joystick.current, knob: knob.current, pins: pins.current, landmark,
-        onReady: () => setStatus('ready'), onLoss: () => setStatus('unavailable'),
+        onReady: custom => {
+          setCustomModel(custom)
+          setStatus('ready')
+        },
+        onLoss: () => setStatus('unavailable'),
       })
     } catch {
       setStatus('unavailable')
@@ -68,7 +73,7 @@ export default function Walkthrough({ landmark, onBack }: {landmark: Landmark; o
 
       {status === 'ready' && <div className="walk-caption">
         <p className="eyebrow"><span /> {landmark.english}</p>
-        <h2>{landmark.name}</h2><p>3D 建筑漫游</p>
+        <h2>{landmark.name}</h2><p>{customModel ? '3D 模型漫游' : '3D 建筑概念漫游'}</p>
       </div>}
 
       <div className={`joystick ${mode === 'ground' && status === 'ready' ? 'visible' : ''}`} ref={joystick} aria-hidden="true">

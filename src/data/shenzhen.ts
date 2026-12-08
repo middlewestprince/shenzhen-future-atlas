@@ -31,6 +31,7 @@ export interface Landmark {
   index: number
   tags: readonly string[]
   description: string
+  teaser?: string
   highlight: string
   tip: string
   visit: string
@@ -51,18 +52,12 @@ export const districts: readonly District[] = [
   { id: 'qianhai', name: '前海合作区', english: 'QIANHAI', center: [187, 325], frame: [95, 244, 230, 181], path: 'M155 283 183 290 209 301 229 295 240 312 230 330 221 337 220 354 200 354 190 367 168 352 158 337 145 327 146 310 137 303Z', description: '珠江口的湾区门户，滨海公共空间与新建天际线沿岸展开。', tags: ['深港合作', '湾区门户'], status: 'planned' },
 ]
 
-const city = 'https://www.sz.gov.cn'
-export const sources = {
-  bay: city + '/cn/xxgk/zfxxgj/gqdt/content/post_12421273.html',
-  bayOpen: city + '/cn/xxgk/zfxxgj/gqdt/content/post_12604511.html',
-  seaworld: city + '/szzt2010/szwtt/wtcg/whcg/content/post_11131232.html',
-}
-
 export const landmarks: readonly Landmark[] = [
   {
     id: 'bay', name: '深圳湾文化广场', mapName: '文化广场', english: 'SHENZHEN BAY CULTURE PARK', alias: '巨型 AirPods', point: [300, 333], index: 98,
     tags: ['未来建筑', '有机曲面', '滨海地标'], has3D: true,
     coverImage: '/images/shenzhen-bay-airpods.jpg', modelUrl: '/models/shenzhen-bay-airpods.glb',
+    teaser: '海边原石般的白色展馆，从后海草坡间露出。走近巨型 AirPods，看看深圳湾如何把建筑、海岸与夜色连在一起。',
     description: '由马岩松领衔的 MAD 建筑事务所设计。多座白色曲面展馆从深圳湾畔的草坡间隆起，灵感来自潮水退去后露出的海边原石。',
     highlight: '自由曲面、嵌入草坡的展馆入口和摄云石天窗，在不同高度呈现全然不同的轮廓。',
     tip: '傍晚从深圳人才公园沿湖步行，先拍建筑群与春笋同框，再走近看曲面在天光下的细节。',

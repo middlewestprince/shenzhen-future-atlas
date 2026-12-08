@@ -200,10 +200,24 @@ function skyline(scene: T.Scene) {
 }
 
 function park(scene: T.Scene) {
-  const ground = new T.MeshStandardMaterial({color: 0x2c514f, roughness: 1})
+  const ground = new T.MeshStandardMaterial({ vertexColors: true, roughness: 1 })
+  const grassSurface = new T.PlaneGeometry(183, 112, 70, 54)
+  grassSurface.rotateX(-Math.PI / 2)
+  const positions = grassSurface.attributes.position
+  const colors: number[] = []
+  const shaded = new T.Color(0x2b4c4c)
+  const lit = new T.Color(0x405f52)
+  for (let i = 0; i < positions.count; i++) {
+    const x = positions.getX(i)
+    const z = positions.getZ(i)
+    const patch = .49 + .24 * Math.sin(x * .35 + z * .17) + .21 * Math.cos(z * .46 - x * .37)
+    const color = shaded.clone().lerp(lit, patch)
+    colors.push(color.r, color.g, color.b)
+  }
+  grassSurface.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   const concrete = new T.MeshStandardMaterial({color: 0x899da2, roughness: .86, side: T.DoubleSide})
   const trim = new T.MeshBasicMaterial({color: 0xa4cfc6, side: T.DoubleSide})
-  mesh(new T.BoxGeometry(183, 1, 112), ground, scene, 0, -.501, -21)
+  mesh(grassSurface, ground, scene, 0, -.001, -21)
   ring(scene, 24, 18, 2.8, .025, concrete, 0)
   ring(scene, 24, 18, .12, .033, trim, 0)
   ring(scene, 26.7, 20.7, .11, .033, trim, 0)
@@ -233,6 +247,30 @@ function park(scene: T.Scene) {
     bulbs.setMatrixAt(i, node.matrix)
   }
   scene.add(bollards, bulbs)
+
+  const paving = new T.LineBasicMaterial({ color: 0x536e76, transparent: true, opacity: .48 })
+  const seams: T.Vector3[] = []
+  for (let x = -55; x <= 55; x += 1.55) seams.push(new T.Vector3(x, .012, 29), new T.Vector3(x, .012, 34))
+  for (let z = 29.4; z < 34; z += 1.08) seams.push(new T.Vector3(-55, .012, z), new T.Vector3(55, .012, z))
+  scene.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(seams), paving))
+
+  const branches = new T.InstancedMesh(new T.CylinderGeometry(.074, .10, 1.3, 5), pillars, 43)
+  const crowns = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), grass, 43)
+  for (let i = 0; i < 43; i++) {
+    const x = -80 + i * 3.81 + Math.sin(i * 2.8)
+    const z = -33 - (i * 37 % 12)
+    const height = .82 + (i * 13 % 9) / 15
+    node.position.set(x, .61 * height, z)
+    node.scale.set(1, height, 1)
+    node.updateMatrix()
+    branches.setMatrixAt(i, node.matrix)
+    node.position.y = 1.75 * height
+    node.scale.set(height * .68, height, height * .78)
+    node.updateMatrix()
+    crowns.setMatrixAt(i, node.matrix)
+    crowns.setColorAt(i, new T.Color(i % 3 ? 0xc0dfca : 0x91bcbb))
+  }
+  scene.add(branches, crowns)
 
   const rail = new T.LineBasicMaterial({ color: 0xadc9d0 })
   const rails: T.Vector3[] = []

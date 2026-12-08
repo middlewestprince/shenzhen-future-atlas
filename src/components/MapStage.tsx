@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { districts, mapFrame, type District, type Frame, type Landmark } from '../data/shenzhen'
 import { Icon } from './Icon'
 
@@ -27,25 +27,22 @@ function interpolate(from: Frame, to: Frame, t: number): Frame {
 
 function useFrame(target: Frame) {
   const [frame, setFrame] = useState(target)
+  const current = useRef(target)
   useEffect(() => {
+    const from = current.current
+    if (from === target) return
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      current.current = target
       setFrame(target)
       return
     }
-    let start: number | undefined
-    let baseline: Frame
+
+    const start = performance.now()
     let id = requestAnimationFrame(function tick(now) {
-      if (start === undefined) {
-        start = now
-        setFrame(current => {
-          baseline = current
-          return current
-        })
-      }
       const t = Math.min((now - start) / 530, 1)
-      if (baseline) setFrame(interpolate(baseline, target, 1 - (1 - t) ** 3))
+      current.current = t === 1 ? target : interpolate(from, target, 1 - (1 - t) ** 3)
+      setFrame(current.current)
       if (t < 1) id = requestAnimationFrame(tick)
-      else setFrame(target)
     })
     return () => cancelAnimationFrame(id)
   }, [target])

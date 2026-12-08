@@ -5,6 +5,7 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  optimizeDeps: { include: ['three', 'three/addons/loaders/GLTFLoader.js'] },
   build: {
     rollupOptions: {
       output: {
