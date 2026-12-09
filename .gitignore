@@ -3,3 +3,7 @@ dist/
 .DS_Store
 *.local
 .vercel/
+/实机演示/
+/大致内容.pages
+/prompt.md
+/SKILL.md
